@@ -1,0 +1,67 @@
+<EditForm Model="Model" OnValidSubmit="SubmitAsync" class="form">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    @if (!string.IsNullOrEmpty(Error ?? localError))
+    {
+        <div class="alert alert-error"><span>@(Error ?? localError)</span></div>
+    }
+
+    <label for="name">Nosaukums</label>
+    <InputText id="name" class="input" @bind-Value="Model.Name" />
+
+    <label for="note">Piezīme</label>
+    <InputText id="note" class="input" @bind-Value="Model.Note" />
+
+    <label for="frequency">Biežums</label>
+    <InputSelect id="frequency" class="input" @bind-Value="Model.Frequency">
+        @foreach (var frequency in Enum.GetValues<Frequency>())
+        {
+            <option value="@frequency">@DisplayText.FrequencyName(frequency)</option>
+        }
+    </InputSelect>
+
+    <fieldset class="days">
+        <legend>Nedēļas dienas</legend>
+        @foreach (var option in DisplayText.DayOptions)
+        {
+            <label class="day">
+                <input type="checkbox"
+                       checked="@Model.ScheduledDays.HasFlag(option.Day)"
+                       @onchange="e => ToggleDay(option.Day, (bool)e.Value!)" />
+                @option.Short
+            </label>
+        }
+    </fieldset>
+
+    <div class="actions">
+        <button type="submit" class="btn btn-primary" disabled="@Saving">@(Saving ? "Saglabā…" : SaveText)</button>
+        <a class="btn" href="@CancelHref">Atcelt</a>
+    </div>
+</EditForm>
+
+@code {
+    [Parameter, EditorRequired] public HabitFormModel Model { get; set; } = default!;
+    [Parameter] public EventCallback OnSave { get; set; }
+    [Parameter] public bool Saving { get; set; }
+    [Parameter] public string? Error { get; set; }
+    [Parameter] public string SaveText { get; set; } = "Saglabāt";
+    [Parameter] public string CancelHref { get; set; } = "";
+
+    private string? localError;
+
+    private void ToggleDay(WeekDays day, bool selected)
+        => Model.ScheduledDays = selected ? Model.ScheduledDays | day : Model.ScheduledDays & ~day;
+
+    private async Task SubmitAsync()
+    {
+        if (Model.ScheduledDays == WeekDays.None)
+        {
+            localError = "Jāizvēlas vismaz viena nedēļas diena.";
+            return;
+        }
+
+        localError = null;
+        await OnSave.InvokeAsync();
+    }
+}

@@ -1,0 +1,46 @@
+@inherits LayoutComponentBase
+@implements IDisposable
+@inject NotificationService Notifications
+@inject NavigationManager Nav
+
+<header class="topbar">
+    <div class="topbar-inner">
+        <span class="brand">Habit Manager</span>
+        <nav>
+            <NavLink href="" Match="NavLinkMatch.All">Visi ieradumi</NavLink>
+            <NavLink href="today">Šodien</NavLink>
+            <NavLink href="habits/new">Jauns ieradums</NavLink>
+        </nav>
+    </div>
+</header>
+
+<main class="container">
+    @if (Notifications.Current is { } notification)
+    {
+        <div class="alert @notification.CssClass" role="status">
+            <span>@notification.Text</span>
+            <button type="button" class="close" aria-label="Aizvērt" @onclick="Notifications.Clear">×</button>
+        </div>
+    }
+
+    @Body
+</main>
+
+@code {
+    protected override void OnInitialized()
+    {
+        Notifications.Changed += HandleChanged;
+        Nav.LocationChanged += HandleLocationChanged;
+    }
+
+    private void HandleChanged() => InvokeAsync(StateHasChanged);
+
+    // paziņojums pazūd, kad lietotājs pāriet uz citu lapu
+    private void HandleLocationChanged(object? sender, LocationChangedEventArgs e) => Notifications.Clear();
+
+    public void Dispose()
+    {
+        Notifications.Changed -= HandleChanged;
+        Nav.LocationChanged -= HandleLocationChanged;
+    }
+}

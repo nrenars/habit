@@ -1,0 +1,112 @@
+@page "/today"
+@inject IHabitApiClient Api
+@inject NotificationService Notifications
+
+<PageTitle>Šodien</PageTitle>
+
+<div class="page-header">
+    <h1>Šodien</h1>
+</div>
+
+@if (loading)
+{
+    <p class="loading"><span class="spinner"></span> Ielādē šodienas ieradumus…</p>
+}
+else if (loadError is not null)
+{
+    <div class="alert alert-error">
+        <span>@loadError</span>
+        <button type="button" class="btn" @onclick="LoadAsync">Mēģināt vēlreiz</button>
+    </div>
+}
+else
+{
+    <p class="summary">
+        Izpildīti <strong>@done.Count</strong> no <strong>@(done.Count + pending.Count)</strong> šodienas ieradumiem.
+    </p>
+
+    <h2>Vēl jāizpilda šodien</h2>
+    @if (pending.Count == 0)
+    {
+        <p class="muted">Viss šodienai paredzētais ir izdarīts.</p>
+    }
+    else
+    {
+        <ul class="cards">
+            @foreach (var habit in pending)
+            {
+                <HabitCard Habit="habit" Busy="@(busyId == habit.Id)" OnComplete="CompleteAsync" />
+            }
+        </ul>
+    }
+
+    <h2>Izpildīti šodien</h2>
+    @if (done.Count == 0)
+    {
+        <p class="muted">Šodien vēl nekas nav izpildīts.</p>
+    }
+    else
+    {
+        <ul class="cards">
+            @foreach (var habit in done)
+            {
+                <HabitCard Habit="habit" />
+            }
+        </ul>
+    }
+}
+
+@code {
+    private List<HabitDto> done = new();
+    private List<HabitDto> pending = new();
+    private bool loading = true;
+    private string? loadError;
+    private Guid? busyId;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private Task LoadAsync() => LoadCoreAsync(showSpinner: true);
+
+    private async Task LoadCoreAsync(bool showSpinner)
+    {
+        if (showSpinner)
+            loading = true;
+
+        loadError = null;
+
+        try
+        {
+            var habits = await Api.GetHabitsAsync();
+            done = habits.Where(h => h.IsCompletedToday).ToList();
+            pending = habits.Where(h => h.CanCompleteToday).ToList();
+        }
+        catch (ApiException ex)
+        {
+            loadError = ex.Message;
+        }
+        finally
+        {
+            loading = false;
+        }
+    }
+
+    private async Task CompleteAsync(HabitDto habit)
+    {
+        busyId = habit.Id;
+
+        try
+        {
+            await Api.CompleteHabitAsync(habit.Id);
+            Notifications.Success($"Ieradums \"{habit.Name}\" atzīmēts kā izpildīts.");
+            await LoadCoreAsync(showSpinner: false);
+        }
+        catch (ApiException ex)
+        {
+            Notifications.Error(ex.Message);
+        }
+        finally
+        {
+            busyId = null;
+        }
+    }
+}

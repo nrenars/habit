@@ -11,8 +11,8 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 
-var connectionString = builder.Configuration.GetConnectionString("Habits")
-    ?? $"Data Source={Path.Combine(builder.Environment.ContentRootPath, "habits.db")}";
+var configuredConnectionString = builder.Configuration.GetConnectionString("Habits") ?? "Data Source=habits.db";
+var connectionString = ConnectionStringResolver.Resolve(configuredConnectionString, builder.Environment.ContentRootPath);
 
 builder.Services.AddInfrastructure(connectionString);
 builder.Services.AddScoped<HabitService>();

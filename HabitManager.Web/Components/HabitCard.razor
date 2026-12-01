@@ -1,0 +1,42 @@
+<li class="card @(Habit.IsArchived ? "card-archived" : "")">
+    <div class="card-main">
+        <h3><a href="habits/@Habit.Id">@Habit.Name</a></h3>
+
+        @if (!string.IsNullOrWhiteSpace(Habit.Note))
+        {
+            <p class="muted">@Habit.Note</p>
+        }
+
+        <p class="badges">
+            <span class="badge">@DisplayText.FrequencyName(Habit.Frequency)</span>
+            <span class="badge">@DisplayText.DaysName(Habit.ScheduledDays)</span>
+
+            @if (Habit.IsArchived)
+            {
+                <span class="badge badge-gray">Arhivēts</span>
+            }
+
+            @if (Habit.IsCompletedToday)
+            {
+                <span class="badge badge-green">✓ Izpildīts šodien</span>
+            }
+        </p>
+    </div>
+
+    @if (Habit.CanCompleteToday)
+    {
+        <button type="button" class="btn btn-primary" disabled="@Busy" @onclick="() => OnComplete.InvokeAsync(Habit)">
+            @(Busy ? "Saglabā…" : "Atzīmēt kā izpildītu")
+        </button>
+    }
+    else if (!Habit.IsArchived && !Habit.IsCompletedToday && !Habit.IsScheduledToday)
+    {
+        <span class="muted">Šodien nav ieplānots</span>
+    }
+</li>
+
+@code {
+    [Parameter, EditorRequired] public HabitDto Habit { get; set; } = default!;
+    [Parameter] public bool Busy { get; set; }
+    [Parameter] public EventCallback<HabitDto> OnComplete { get; set; }
+}

@@ -1,0 +1,93 @@
+@page "/"
+@inject IHabitApiClient Api
+@inject NotificationService Notifications
+
+<PageTitle>Ieradumi</PageTitle>
+
+<div class="page-header">
+    <h1>Mani ieradumi</h1>
+    <a class="btn btn-primary" href="habits/new">+ Jauns ieradums</a>
+</div>
+
+<label class="toggle">
+    <input type="checkbox" @bind="includeArchived" @bind:after="LoadAsync" />
+    Rādīt arhivētos
+</label>
+
+@if (loading)
+{
+    <p class="loading"><span class="spinner"></span> Ielādē ieradumus…</p>
+}
+else if (loadError is not null)
+{
+    <div class="alert alert-error">
+        <span>@loadError</span>
+        <button type="button" class="btn" @onclick="LoadAsync">Mēģināt vēlreiz</button>
+    </div>
+}
+else if (habits.Count == 0)
+{
+    <p class="muted">Vēl nav neviena ieraduma. Izveido pirmo ar pogu "Jauns ieradums".</p>
+}
+else
+{
+    <ul class="cards">
+        @foreach (var habit in habits)
+        {
+            <HabitCard Habit="habit" Busy="@(busyId == habit.Id)" OnComplete="CompleteAsync" />
+        }
+    </ul>
+}
+
+@code {
+    private List<HabitDto> habits = new();
+    private bool loading = true;
+    private string? loadError;
+    private bool includeArchived;
+    private Guid? busyId;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private Task LoadAsync() => LoadCoreAsync(showSpinner: true);
+
+    private async Task LoadCoreAsync(bool showSpinner)
+    {
+        if (showSpinner)
+            loading = true;
+
+        loadError = null;
+
+        try
+        {
+            habits = await Api.GetHabitsAsync(includeArchived);
+        }
+        catch (ApiException ex)
+        {
+            loadError = ex.Message;
+        }
+        finally
+        {
+            loading = false;
+        }
+    }
+
+    private async Task CompleteAsync(HabitDto habit)
+    {
+        busyId = habit.Id;
+
+        try
+        {
+            await Api.CompleteHabitAsync(habit.Id);
+            Notifications.Success($"Ieradums \"{habit.Name}\" atzīmēts kā izpildīts.");
+            await LoadCoreAsync(showSpinner: false);
+        }
+        catch (ApiException ex)
+        {
+            Notifications.Error(ex.Message);
+        }
+        finally
+        {
+            busyId = null;
+        }
+    }
+}

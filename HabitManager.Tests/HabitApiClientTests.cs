@@ -1,12 +1,11 @@
 using System.Net;
 using System.Text;
-using HabitManager.Maui.Services;
+using HabitManager.Client;
+using HabitManager.Shared;
 using Xunit;
 
 namespace HabitManager.Tests;
 
-// HabitApiClient tiek testēts bez tīkla: HttpClient saņem StubHttpMessageHandler,
-// kas atgriež gatavas atbildes vai met savienojuma kļūdu.
 public class HabitApiClientTests
 {
     private const string BaseAddress = "http://localhost/";
@@ -34,7 +33,6 @@ public class HabitApiClientTests
     private static HttpResponseMessage JsonResponse(HttpStatusCode status, string json)
         => new(status) { Content = new StringContent(json, Encoding.UTF8, "application/json") };
 
-    // ---------- atbilžu apstrāde ----------
 
     [Fact]
     public async Task GetHabitsAsync_ServerReturnsHabits_ReturnsDeserializedHabits()
@@ -61,7 +59,6 @@ public class HabitApiClientTests
         var exception = await Assert.ThrowsAsync<ApiException>(() => client.GetHabitAsync(Guid.NewGuid()));
 
         // Assert
-        // Šeit tiek pārbaudīts teksts apzināti: servera "detail" ir tas, ko lietotne rāda lietotājam.
         Assert.Equal(NotFoundDetail, exception.Message);
     }
 
@@ -79,7 +76,6 @@ public class HabitApiClientTests
         await Assert.ThrowsAsync<ApiException>(() => client.GetHabitAsync(Guid.NewGuid()));
     }
 
-    // ---------- tīkla kļūmes ----------
 
     [Fact]
     public async Task GetHabitsAsync_ConnectionFails_ThrowsApiException()
@@ -101,7 +97,6 @@ public class HabitApiClientTests
         await Assert.ThrowsAsync<ApiException>(() => client.GetHabitsAsync());
     }
 
-    // ---------- nosūtītie pieprasījumi ----------
 
     [Fact]
     public async Task GetHabitsAsync_Always_SendsGetToHabitsEndpoint()

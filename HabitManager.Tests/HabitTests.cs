@@ -10,14 +10,12 @@ public class HabitTests
     private const string NewNote = "Every evening";
     private const int MaxNameLength = 100;
 
-    // fiksēti datumi, lai testi nav atkarīgi no tā, kad tie tiek palaisti
     private static readonly DateTime Monday = new(2026, 11, 16);
     private static readonly DateTime Tuesday = new(2026, 11, 17);
 
     private static Habit CreateHabit(WeekDays days = WeekDays.All, string name = ValidName)
         => new(UserId, name, Frequency.Daily, string.Empty, days);
 
-    // ---------- konstruktors ----------
 
     [Fact]
     public void Constructor_ValidArguments_CreatesActiveHabit()
@@ -99,7 +97,6 @@ public class HabitTests
         Assert.Throws<ArgumentException>(() => CreateHabit(days));
     }
 
-    // ---------- grafiks (nedēļas dienas) ----------
 
     [Theory]
     [InlineData(0, true)]   // pirmdiena
@@ -121,7 +118,6 @@ public class HabitTests
         Assert.Equal(expected, actual);
     }
 
-    // ---------- izpildes atzīmēšana ----------
 
     [Fact]
     public void MarkCompleted_ScheduledDay_RecordsCompletionForThatDate()
@@ -194,7 +190,6 @@ public class HabitTests
         Assert.Throws<InvalidOperationException>(() => habit.MarkCompleted(Tuesday));
     }
 
-    // ---------- labošana ----------
 
     [Fact]
     public void Update_ValidValues_ReplacesAllEditableFields()
@@ -222,7 +217,7 @@ public class HabitTests
         Assert.Throws<ArgumentException>(() =>
             habit.Update(string.Empty, NewNote, Frequency.Monthly, WeekDays.Friday));
 
-        // Assert: nekas nav izmainīts pat daļēji
+        // Assert
         Assert.Equal(ValidName, habit.Name);
         Assert.Equal(WeekDays.Monday, habit.ScheduledDays);
     }
@@ -250,7 +245,6 @@ public class HabitTests
             habit.Update(NewName, NewNote, Frequency.Daily, WeekDays.All));
     }
 
-    // ---------- statuss ----------
 
     [Fact]
     public void Archive_ActiveHabit_SetsArchivedStatus()
@@ -292,9 +286,6 @@ public class HabitTests
         Assert.Equal(HabitStatus.Active, habit.Status);
     }
 
-    // ---------- CanCompleteToday ----------
-    // Šie testi lieto DateTime.Today (domēna kods to lasa tieši), tāpēc ieradumam tiek
-    // dots grafiks "visas dienas", lai rezultāts nebūtu atkarīgs no nedēļas dienas.
 
     [Fact]
     public void CanCompleteToday_ActiveHabitNotYetCompleted_ReturnsTrue()

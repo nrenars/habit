@@ -1,0 +1,181 @@
+@page "/habits/{Id:guid}"
+@inject IHabitApiClient Api
+@inject NavigationManager Nav
+@inject NotificationService Notifications
+
+<PageTitle>@(habit?.Name ?? "Ieradums")</PageTitle>
+
+@if (loading)
+{
+    <p class="loading"><span class="spinner"></span> Ielādē ieradumu…</p>
+}
+else if (loadError is not null)
+{
+    <div class="alert alert-error">
+        <span>@loadError</span>
+        <button type="button" class="btn" @onclick="LoadAsync">Mēģināt vēlreiz</button>
+    </div>
+    <a class="back" href="">← Atpakaļ uz sarakstu</a>
+}
+else if (habit is not null)
+{
+    <a class="back" href="">← Visi ieradumi</a>
+
+    <div class="page-header">
+        <h1>@habit.Name</h1>
+        <p class="badges">
+            @if (habit.IsArchived)
+            {
+                <span class="badge badge-gray">Arhivēts</span>
+            }
+            @if (habit.IsCompletedToday)
+            {
+                <span class="badge badge-green">✓ Izpildīts šodien</span>
+            }
+        </p>
+    </div>
+
+    <dl class="details">
+        <dt>Piezīme</dt>
+        <dd>@(string.IsNullOrWhiteSpace(habit.Note) ? "—" : habit.Note)</dd>
+        <dt>Biežums</dt>
+        <dd>@DisplayText.FrequencyName(habit.Frequency)</dd>
+        <dt>Dienas</dt>
+        <dd>@DisplayText.DaysName(habit.ScheduledDays)</dd>
+        <dt>Statuss</dt>
+        <dd>@DisplayText.StatusName(habit.Status)</dd>
+        <dt>Izpildīts šodien</dt>
+        <dd>@(habit.IsCompletedToday ? "Jā" : "Nē")</dd>
+        <dt>Izpildes kopā</dt>
+        <dd>@habit.CompletionCount</dd>
+        <dt>Izveidots</dt>
+        <dd>@habit.CreatedAt.ToString("dd.MM.yyyy HH:mm")</dd>
+        <dt>Labots</dt>
+        <dd>@habit.EditedAt.ToString("dd.MM.yyyy HH:mm")</dd>
+    </dl>
+
+    <div class="actions">
+        @if (!habit.CanCompleteToday && !habit.IsArchived && !habit.IsCompletedToday)
+        {
+            <span class="muted">Šodien nav ieplānots (dienas: @DisplayText.DaysName(habit.ScheduledDays)).</span>
+        }
+
+        @if (habit.CanCompleteToday)
+        {
+            <button type="button" class="btn btn-primary" disabled="@busy" @onclick="CompleteAsync">
+                @(busy ? "Saglabā…" : "Atzīmēt kā izpildītu")
+            </button>
+        }
+
+        @if (habit.CanEdit)
+        {
+            <a class="btn" href="habits/@habit.Id/edit">Labot</a>
+
+            @if (confirmingArchive)
+            {
+                <span class="muted">Vai tiešām arhivēt?</span>
+                <button type="button" class="btn btn-danger" disabled="@busy" @onclick="ArchiveAsync">Jā, arhivēt</button>
+                <button type="button" class="btn" @onclick="() => confirmingArchive = false">Nē</button>
+            }
+            else
+            {
+                <button type="button" class="btn btn-danger-outline" @onclick="() => confirmingArchive = true">Arhivēt</button>
+            }
+        }
+    </div>
+
+    <h2>Izpildes vēsture</h2>
+    @if (completions.Count == 0)
+    {
+        <p class="muted">Vēl nav neviena izpildes ieraksta.</p>
+    }
+    else
+    {
+        <ul class="history">
+            @foreach (var completion in completions)
+            {
+                <li>@completion.Date.ToString("dd.MM.yyyy")</li>
+            }
+        </ul>
+    }
+}
+
+@code {
+    [Parameter] public Guid Id { get; set; }
+
+    private HabitDto? habit;
+    private List<HabitCompletionDto> completions = new();
+    private bool loading = true;
+    private bool busy;
+    private bool confirmingArchive;
+    private string? loadError;
+
+    protected override Task OnParametersSetAsync() => LoadAsync();
+
+    private Task LoadAsync() => LoadCoreAsync(showSpinner: true);
+
+    private async Task LoadCoreAsync(bool showSpinner)
+    {
+        if (showSpinner)
+            loading = true;
+
+        loadError = null;
+
+        try
+        {
+            habit = await Api.GetHabitAsync(Id);
+            completions = await Api.GetCompletionsAsync(Id);
+        }
+        catch (ApiException ex)
+        {
+            habit = null;
+            loadError = ex.Message;
+        }
+        finally
+        {
+            loading = false;
+        }
+    }
+
+    private async Task CompleteAsync()
+    {
+        busy = true;
+
+        try
+        {
+            await Api.CompleteHabitAsync(Id);
+            Notifications.Success("Ieradums atzīmēts kā izpildīts.");
+            await LoadCoreAsync(showSpinner: false);
+        }
+        catch (ApiException ex)
+        {
+            Notifications.Error(ex.Message);
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private async Task ArchiveAsync()
+    {
+        busy = true;
+        var name = habit?.Name;
+
+        try
+        {
+            await Api.ArchiveHabitAsync(Id);
+            Nav.NavigateTo("");
+            Notifications.Success($"Ieradums \"{name}\" arhivēts.");
+        }
+        catch (ApiException ex)
+        {
+            confirmingArchive = false;
+            Notifications.Error(ex.Message);
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}

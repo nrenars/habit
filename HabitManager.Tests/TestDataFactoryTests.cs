@@ -3,8 +3,6 @@ using Xunit;
 
 namespace HabitManager.Tests;
 
-// Pārbauda, ka testa dati (ko API ielādē tukšā datubāzē) ir derīgi un pietiekami daudzveidīgi,
-// lai ar tiem varētu demonstrēt visu funkcionalitāti.
 public class TestDataFactoryTests
 {
     private static List<Habit> CreateTestHabits()

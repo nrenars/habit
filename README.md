@@ -1,4 +1,4 @@
-# Vienībtestēšana — Habit Manager
+# Habit Manager Vienībtestēšana
 
 ## Kā palaist
 
@@ -122,7 +122,7 @@ Produkcijā tiek lietots `TimeProvider.System`, testos [FixedTimeProvider](Fixed
 
 ### 9. Vāji saistīta arhitektūra, interfeisi un imitācijas objekti 
 
-`HabitService` atkarīgs no `IHabitRepository`, nevis no konkrētas datubāzes, tāpēc testos repozitorijs tiek aizstāts ar Moq. Slaidā 15 minētā atšķirība starp stub un mock ir ievērota:
+`HabitService` atkarīgs no `IHabitRepository`, nevis no konkrētas datubāzes, tāpēc testos repozitorijs tiek aizstāts ar Moq. 
 
 ```csharp
 // stub: kontrolē, ko atgriež atkarība (netiek pārbaudīts)

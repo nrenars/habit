@@ -1,0 +1,88 @@
+@page "/habits/{Id:guid}/edit"
+@inject IHabitApiClient Api
+@inject NavigationManager Nav
+@inject NotificationService Notifications
+
+<PageTitle>Labot ieradumu</PageTitle>
+
+<h1>Labot ieradumu</h1>
+
+@if (loading)
+{
+    <p class="loading"><span class="spinner"></span> Ielādē ieradumu…</p>
+}
+else if (loadError is not null)
+{
+    <div class="alert alert-error">
+        <span>@loadError</span>
+        <button type="button" class="btn" @onclick="LoadAsync">Mēģināt vēlreiz</button>
+    </div>
+    <a class="back" href="">← Atpakaļ uz sarakstu</a>
+}
+else if (habit is not null && !habit.CanEdit)
+{
+    <div class="alert alert-error"><span>Arhivētu ieradumu nevar labot.</span></div>
+    <a class="back" href="habits/@Id">← Atpakaļ uz ieradumu</a>
+}
+else if (model is not null)
+{
+    <HabitEditor Model="model" Saving="saving" Error="@error" SaveText="Saglabāt izmaiņas"
+                 CancelHref="@($"habits/{Id}")" OnSave="SaveAsync" />
+}
+
+@code {
+    [Parameter] public Guid Id { get; set; }
+
+    private HabitDto? habit;
+    private HabitFormModel? model;
+    private bool loading = true;
+    private bool saving;
+    private string? loadError;
+    private string? error;
+
+    protected override Task OnParametersSetAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        loading = true;
+        loadError = null;
+
+        try
+        {
+            habit = await Api.GetHabitAsync(Id);
+            model = HabitFormModel.From(habit);
+        }
+        catch (ApiException ex)
+        {
+            loadError = ex.Message;
+        }
+        finally
+        {
+            loading = false;
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        if (model is null)
+            return;
+
+        saving = true;
+        error = null;
+
+        try
+        {
+            await Api.UpdateHabitAsync(Id, model.ToUpdateRequest());
+            Nav.NavigateTo($"habits/{Id}");
+            Notifications.Success("Izmaiņas saglabātas.");
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            saving = false;
+        }
+    }
+}

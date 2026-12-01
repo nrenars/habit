@@ -5,9 +5,6 @@ using Xunit;
 
 namespace HabitManager.Tests;
 
-// IHabitRepository tiek aizstāts ar Moq objektu, tāpēc testiem nav vajadzīga datubāze.
-// Setup(...)  -> stub (kontrolē, ko atgriež atkarība)
-// Verify(...) -> mock (pārbauda, vai serviss atkarību izsauca)
 public class HabitServiceTests
 {
     private const string UserId = "user-1";
@@ -15,7 +12,6 @@ public class HabitServiceTests
     private const string HabitName = "Yoga";
     private const string NewName = "Reading";
 
-    // pirmdiena; serviss "domā", ka šodien ir šis datums (skat. FixedTimeProvider)
     private static readonly DateTime Today = new(2026, 11, 16);
 
     private static Habit CreateHabit(string userId = UserId, WeekDays days = WeekDays.All, string name = HabitName)
@@ -33,7 +29,6 @@ public class HabitServiceTests
         return repository;
     }
 
-    // ---------- GetAllAsync ----------
 
     [Fact]
     public async Task GetAllAsync_ArchivedHabitExists_ReturnsOnlyActiveByDefault()
@@ -68,7 +63,6 @@ public class HabitServiceTests
         Assert.Equal(2, result.Count);
     }
 
-    // ---------- GetAsync ----------
 
     [Fact]
     public async Task GetAsync_HabitExists_ReturnsThatHabit()
@@ -108,7 +102,6 @@ public class HabitServiceTests
         await Assert.ThrowsAsync<NotFoundException>(() => service.GetAsync(UserId, habitOfOtherUser.Id));
     }
 
-    // ---------- CreateAsync ----------
 
     [Fact]
     public async Task CreateAsync_ValidRequest_SavesHabitForGivenUser()
@@ -162,7 +155,6 @@ public class HabitServiceTests
         repository.Verify(r => r.AddAsync(It.IsAny<Habit>()), Times.Never);
     }
 
-    // ---------- UpdateAsync ----------
 
     [Fact]
     public async Task UpdateAsync_ValidRequest_ReturnsUpdatedHabit()
@@ -223,7 +215,6 @@ public class HabitServiceTests
         await Assert.ThrowsAsync<NotFoundException>(() => service.UpdateAsync(UserId, Guid.NewGuid(), request));
     }
 
-    // ---------- ArchiveAsync ----------
 
     [Fact]
     public async Task ArchiveAsync_ActiveHabit_ReturnsArchivedHabit()
@@ -270,7 +261,6 @@ public class HabitServiceTests
         repository.Verify(r => r.UpdateAsync(It.IsAny<Habit>()), Times.Never);
     }
 
-    // ---------- CompleteAsync ----------
 
     [Fact]
     public async Task CompleteAsync_NoDateGiven_CompletesHabitForToday()
@@ -347,7 +337,7 @@ public class HabitServiceTests
     [Fact]
     public async Task CompleteAsync_TodayNotInSchedule_ThrowsInvalidOperationException()
     {
-        // Arrange: šodien ir pirmdiena, ieradums ir tikai otrdienās
+        // Arrange
         var habit = CreateHabit(days: WeekDays.Tuesday);
         var service = CreateService(RepositoryReturning(habit));
 
@@ -378,7 +368,6 @@ public class HabitServiceTests
         await Assert.ThrowsAsync<NotFoundException>(() => service.CompleteAsync(UserId, habitOfOtherUser.Id, null));
     }
 
-    // ---------- GetCompletionsAsync ----------
 
     [Fact]
     public async Task GetCompletionsAsync_HabitHasCompletions_ReturnsNewestFirst()
