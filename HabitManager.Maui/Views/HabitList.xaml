@@ -5,7 +5,7 @@
              x:Class="HabitManager.Maui.Views.HabitList"
              Title="Habits">
 
-    <Grid RowDefinitions="Auto,*">
+    <Grid RowDefinitions="Auto,Auto,*">
 
         <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Padding="20,16,20,4">
             <Label Text="My habits" Style="{StaticResource Title}" VerticalOptions="Center" />
@@ -14,7 +14,12 @@
                     HeightRequest="40" Padding="18,0" Clicked="OnNewHabitClicked" />
         </Grid>
 
-        <CollectionView Grid.Row="1" x:Name="HabitsView"
+        <HorizontalStackLayout Grid.Row="1" Padding="20,0,20,4" Spacing="8">
+            <Switch x:Name="ShowArchivedSwitch" Toggled="OnShowArchivedToggled" />
+            <Label Text="Show archived" VerticalOptions="Center" Style="{StaticResource Muted}" />
+        </HorizontalStackLayout>
+
+        <CollectionView Grid.Row="2" x:Name="HabitsView"
                         SelectionMode="Single" SelectionChanged="OnHabitSelected">
 
             <CollectionView.EmptyView>

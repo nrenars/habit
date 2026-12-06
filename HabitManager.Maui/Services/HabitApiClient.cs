@@ -14,6 +14,7 @@ public interface IHabitApiClient
     Task<HabitDto> CreateHabitAsync(CreateHabitRequest request);
     Task<HabitDto> UpdateHabitAsync(Guid id, UpdateHabitRequest request);
     Task<HabitDto> ArchiveHabitAsync(Guid id);
+    Task<HabitDto> RestoreHabitAsync(Guid id);
     Task<HabitCompletionDto> CompleteHabitAsync(Guid id, DateTime? date = null);
     Task<List<HabitCompletionDto>> GetCompletionsAsync(Guid id);
 }
@@ -40,6 +41,9 @@ public class HabitApiClient(HttpClient http) : IHabitApiClient
 
     public Task<HabitDto> ArchiveHabitAsync(Guid id)
         => SendAsync<HabitDto>(HttpMethod.Post, $"api/habits/{id}/archive");
+
+    public Task<HabitDto> RestoreHabitAsync(Guid id)
+        => SendAsync<HabitDto>(HttpMethod.Post, $"api/habits/{id}/restore");
 
     public Task<HabitCompletionDto> CompleteHabitAsync(Guid id, DateTime? date = null)
         => SendAsync<HabitCompletionDto>(HttpMethod.Post, $"api/habits/{id}/completions",

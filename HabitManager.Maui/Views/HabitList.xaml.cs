@@ -23,12 +23,17 @@ public partial class HabitList : ContentPage
     {
         try
         {
-            HabitsView.ItemsSource = await _api.GetHabitsAsync();
+            HabitsView.ItemsSource = await _api.GetHabitsAsync(ShowArchivedSwitch.IsToggled);
         }
         catch (ApiException ex)
         {
             await DisplayAlertAsync("Kļūda", ex.Message, "OK");
         }
+    }
+
+    private async void OnShowArchivedToggled(object? sender, ToggledEventArgs e)
+    {
+        await RefreshAsync();
     }
 
     private async void OnHabitSelected(object? sender, SelectionChangedEventArgs e)

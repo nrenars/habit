@@ -82,6 +82,14 @@ else if (habit is not null)
                 <button type="button" class="btn btn-danger-outline" @onclick="() => confirmingArchive = true">Arhivēt</button>
             }
         }
+
+        @if (habit.IsArchived)
+        {
+            <button type="button" class="btn btn-primary" disabled="@busy" @onclick="RestoreAsync">
+                @(busy ? "Saglabā…" : "Atjaunot")
+            </button>
+        }
+
     </div>
 
     <h2>Izpildes vēsture</h2>
@@ -171,6 +179,26 @@ else if (habit is not null)
         catch (ApiException ex)
         {
             confirmingArchive = false;
+            Notifications.Error(ex.Message);
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+    
+    private async Task RestoreAsync()
+    {
+        busy = true;
+
+        try
+        {
+            await Api.RestoreHabitAsync(Id);
+            Notifications.Success("Ieradums atjaunots.");
+            await LoadCoreAsync(showSpinner: false);
+        }
+        catch (ApiException ex)
+        {
             Notifications.Error(ex.Message);
         }
         finally

@@ -58,4 +58,16 @@ public partial class HabitDetails : ContentPage
             await DisplayAlertAsync("Kļūda", ex.Message, "OK");
         }
     }
+    
+    private async void OnRestoreButtonClicked(object? sender, EventArgs e)
+    {
+        try
+        {
+            Habit = await _api.RestoreHabitAsync(Habit.Id);
+        }
+        catch (ApiException ex)
+        {
+            await DisplayAlertAsync("Kļūda", ex.Message, "OK");
+        }
+    }
 }

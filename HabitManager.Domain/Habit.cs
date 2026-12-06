@@ -26,11 +26,9 @@ namespace HabitManager{
         public bool CanEdit => !IsArchived();
         public bool Archived => IsArchived();
 
-        public Habit(string userId, string name, Frequency frequency, string note = "",
-                     WeekDays scheduledDays = WeekDays.All){
+        public Habit(string userId, string name, Frequency frequency, string note = "", WeekDays scheduledDays = WeekDays.All){
 
-            if (string.IsNullOrWhiteSpace(userId))
-                throw new ArgumentException("UserId nedrīkst būt tukšs.", nameof(userId));
+            if (string.IsNullOrWhiteSpace(userId)) throw new ArgumentException("UserId nedrīkst būt tukšs.", nameof(userId));
 
             ValidateName(name);
             ValidateDays(scheduledDays);
@@ -64,17 +62,13 @@ namespace HabitManager{
         }
 
         private static void ValidateName(string name){
-            if (string.IsNullOrWhiteSpace(name))
-                throw new ArgumentException("Ieraduma nosaukums nedrīkst būt tukšs.");
-            if (name.Length > MaxNameLength)
-                throw new ArgumentException($"Nosaukums nedrīkst pārsniegt {MaxNameLength} simbolus.");
+            if (string.IsNullOrWhiteSpace(name)) throw new ArgumentException("Ieraduma nosaukums nedrīkst būt tukšs.");
+            if (name.Length > MaxNameLength) throw new ArgumentException($"Nosaukums nedrīkst pārsniegt {MaxNameLength} simbolus.");
         }
 
         private static void ValidateDays(WeekDays days){
-            if (days == WeekDays.None)
-                throw new ArgumentException("Jāizvēlas vismaz viena nedēļas diena.");
-            if ((days & ~WeekDays.All) != 0)
-                throw new ArgumentException("Nederīgas nedēļas dienas.");
+            if (days == WeekDays.None) throw new ArgumentException("Jāizvēlas vismaz viena nedēļas diena.");
+            if ((days & ~WeekDays.All) != 0) throw new ArgumentException("Nederīgas nedēļas dienas.");
         }
 
         public void SetName(string name){
@@ -125,15 +119,12 @@ namespace HabitManager{
         }
 
         public HabitCompletion MarkCompleted(DateTime date){
-            if (Status == HabitStatus.Archived)
-                throw new InvalidOperationException("Arhivētu ieradumu nevar atzīmēt kā izpildītu.");
+            if (Status == HabitStatus.Archived) throw new InvalidOperationException("Arhivētu ieradumu nevar atzīmēt kā izpildītu.");
 
             var day = date.Date;
 
-            if (!IsScheduledOn(day))
-                throw new InvalidOperationException("Šajā nedēļas dienā ieradums nav ieplānots.");
-            if (_completions.Any(c => c.Date == day))
-                throw new InvalidOperationException("Šim ieradumam šajā datumā jau ir izpildes ieraksts.");
+            if (!IsScheduledOn(day)) throw new InvalidOperationException("Šajā nedēļas dienā ieradums nav ieplānots.");
+            if (_completions.Any(c => c.Date == day)) throw new InvalidOperationException("Šim ieradumam šajā datumā jau ir izpildes ieraksts.");
 
             var completion = new HabitCompletion(Id, day);
             _completions.Add(completion);

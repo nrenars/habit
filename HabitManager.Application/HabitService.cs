@@ -46,6 +46,17 @@ public class HabitService(IHabitRepository repository, TimeProvider? timeProvide
         return habit.ToDto();
     }
 
+    public async Task<HabitDto> RestoreAsync(string userId, Guid id)
+    {
+        var habit = await GetOwnedAsync(userId, id);
+        if (habit.IsArchived())
+        {
+            habit.Restore();
+            await repository.UpdateAsync(habit);
+        }
+        return habit.ToDto();
+    }
+
     public async Task<HabitCompletionDto> CompleteAsync(string userId, Guid id, DateTime? date)
     {
         var habit = await GetOwnedAsync(userId, id);

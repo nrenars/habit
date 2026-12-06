@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("HabitManager.Tests")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+a8de515b45dd8eb35516cf699a11c8b6cff1cff6")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+753360de9ceceff86a30860ce27976ab0a994384")]
 [assembly: System.Reflection.AssemblyProductAttribute("HabitManager.Tests")]
 [assembly: System.Reflection.AssemblyTitleAttribute("HabitManager.Tests")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -12,8 +12,8 @@ public static class HabitEndpoints
     {
         var habits = app.MapGroup("/api/habits");
 
-        habits.MapGet("/", async ([FromHeader(Name = UserHeader)] string userId,
-                                  HabitService service, bool includeArchived = false) =>
+        habits.MapGet("/", async ([FromHeader(Name = UserHeader)] string userId, 
+                                            HabitService service, bool includeArchived = false) =>
             Results.Ok(await service.GetAllAsync(userId, includeArchived)));
 
         habits.MapGet("/{id:guid}", async ([FromHeader(Name = UserHeader)] string userId,
@@ -34,6 +34,10 @@ public static class HabitEndpoints
         habits.MapPost("/{id:guid}/archive", async ([FromHeader(Name = UserHeader)] string userId,
                                                     Guid id, HabitService service) =>
             Results.Ok(await service.ArchiveAsync(userId, id)));
+
+        habits.MapPost("/{id:guid}/restore", async ([FromHeader(Name = UserHeader)] string userId,
+                                            Guid id, HabitService service) =>
+             Results.Ok(await service.RestoreAsync(userId, id)));
 
         habits.MapGet("/{id:guid}/completions", async ([FromHeader(Name = UserHeader)] string userId,
                                                        Guid id, HabitService service) =>

@@ -60,6 +60,11 @@
                         Style="{StaticResource DangerOutlineButton}" Clicked="OnArchiveButtonClicked" />
             </Grid>
 
+            <Button x:Name="RestoreHabitButton" Text="Restore"
+                Style="{StaticResource PrimaryButton}"
+                IsVisible="{Binding IsArchived}"
+                Clicked="OnRestoreButtonClicked" />
+                
         </VerticalStackLayout>
     </ScrollView>
 

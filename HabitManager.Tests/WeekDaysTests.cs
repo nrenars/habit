@@ -14,30 +14,21 @@ public class WeekDaysTests
     [InlineData(DayOfWeek.Sunday, WeekDays.Sunday)]
     public void ToWeekDays_DayOfWeek_ReturnsMatchingFlag(DayOfWeek day, WeekDays expected)
     {
-        // Act
         var actual = day.ToWeekDays();
-
-        // Assert
         Assert.Equal(expected, actual);
     }
 
     [Fact]
     public void All_Always_ContainsEveryDayOfWeek()
     {
-        // Arrange
         var daysOfWeek = Enum.GetValues<DayOfWeek>();
-
-        // Assert
         Assert.All(daysOfWeek, day => Assert.True(WeekDays.All.HasFlag(day.ToWeekDays())));
     }
 
     [Fact]
     public void Workdays_Always_DoesNotContainWeekend()
     {
-        // Act
         var overlap = WeekDays.Workdays & WeekDays.Weekend;
-
-        // Assert
         Assert.Equal(WeekDays.None, overlap);
     }
 }
