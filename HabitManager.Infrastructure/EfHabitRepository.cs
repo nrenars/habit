@@ -1,5 +1,5 @@
 using HabitManager.Application;
-
+using Microsoft.EntityFrameworkCore;
 
 namespace HabitManager.Infrastructure;
 
@@ -68,6 +68,7 @@ public class EfHabitRepository(HabitDbContext db) : IHabitRepository
         }
         catch (DbUpdateException ex) when (IsUniqueViolation(ex))
         {
+            // DB līmeņa aizsardzība, ja domēna pārbaudei garām paslīd dublikāts
             throw new InvalidOperationException("Šim ieradumam šajā datumā jau ir izpildes ieraksts.");
         }
     }
