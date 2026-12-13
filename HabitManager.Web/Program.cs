@@ -8,7 +8,7 @@ builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 builder.Services.AddScoped<NotificationService>();
 
 var apiBaseUrl = builder.Configuration["Api:BaseUrl"]
-    ?? throw new InvalidOperationException("Konfigurācijā trūkst Api:BaseUrl (skat. appsettings.json).");
+    ?? throw new InvalidOperationException("Api:BaseUrl is missing from the configuration (see appsettings.json).");
 var userId = builder.Configuration["Api:UserId"] ?? "demo-user-1";
 
 builder.Services.AddHttpClient<IHabitApiClient, HabitApiClient>(client =>

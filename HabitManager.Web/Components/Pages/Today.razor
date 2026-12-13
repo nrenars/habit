@@ -1,34 +1,34 @@
 @page "/today"
 @inject IHabitApiClient Api
 @inject NotificationService Notifications
-
-<PageTitle>Šodien</PageTitle>
-
+ 
+<PageTitle>Today</PageTitle>
+ 
 <div class="page-header">
-    <h1>Šodien</h1>
+    <h1>Today</h1>
 </div>
-
+ 
 @if (loading)
 {
-    <p class="loading"><span class="spinner"></span> Ielādē šodienas ieradumus…</p>
+    <p class="loading"><span class="spinner"></span> Loading today's habits…</p>
 }
 else if (loadError is not null)
 {
     <div class="alert alert-error">
         <span>@loadError</span>
-        <button type="button" class="btn" @onclick="LoadAsync">Mēģināt vēlreiz</button>
+        <button type="button" class="btn" @onclick="LoadAsync">Try again</button>
     </div>
 }
 else
 {
     <p class="summary">
-        Izpildīti <strong>@done.Count</strong> no <strong>@(done.Count + pending.Count)</strong> šodienas ieradumiem.
+        Completed <strong>@done.Count</strong> of <strong>@(done.Count + pending.Count)</strong> habits today.
     </p>
-
-    <h2>Vēl jāizpilda šodien</h2>
+ 
+    <h2>Still to do today</h2>
     @if (pending.Count == 0)
     {
-        <p class="muted">Viss šodienai paredzētais ir izdarīts.</p>
+        <p class="muted">Everything planned for today is done.</p>
     }
     else
     {
@@ -39,11 +39,11 @@ else
             }
         </ul>
     }
-
-    <h2>Izpildīti šodien</h2>
+ 
+    <h2>Completed today</h2>
     @if (done.Count == 0)
     {
-        <p class="muted">Šodien vēl nekas nav izpildīts.</p>
+        <p class="muted">Nothing completed yet today.</p>
     }
     else
     {
@@ -55,25 +55,25 @@ else
         </ul>
     }
 }
-
+ 
 @code {
     private List<HabitDto> done = new();
     private List<HabitDto> pending = new();
     private bool loading = true;
     private string? loadError;
     private Guid? busyId;
-
+ 
     protected override Task OnInitializedAsync() => LoadAsync();
-
+ 
     private Task LoadAsync() => LoadCoreAsync(showSpinner: true);
-
+ 
     private async Task LoadCoreAsync(bool showSpinner)
     {
         if (showSpinner)
             loading = true;
-
+ 
         loadError = null;
-
+ 
         try
         {
             var habits = await Api.GetHabitsAsync();
@@ -89,15 +89,15 @@ else
             loading = false;
         }
     }
-
+ 
     private async Task CompleteAsync(HabitDto habit)
     {
         busyId = habit.Id;
-
+ 
         try
         {
             await Api.CompleteHabitAsync(habit.Id);
-            Notifications.Success($"Ieradums \"{habit.Name}\" atzīmēts kā izpildīts.");
+            Notifications.Success($"Habit \"{habit.Name}\" marked as completed.");
             await LoadCoreAsync(showSpinner: false);
         }
         catch (ApiException ex)
@@ -110,3 +110,4 @@ else
         }
     }
 }
+ 

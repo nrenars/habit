@@ -65,7 +65,7 @@ public class HabitService(IHabitRepository repository, TimeProvider? timeProvide
         var day = (date ?? today).Date;
 
         if (day > today)
-            throw new ArgumentException("Izpildi nevar atzīmēt nākotnes datumam.");
+            throw new ArgumentException("A completion cannot be marked for a future date.");
 
         var completion = habit.MarkCompleted(day);
         await repository.UpdateAsync(habit);
@@ -85,7 +85,7 @@ public class HabitService(IHabitRepository repository, TimeProvider? timeProvide
     {
         var habit = await repository.GetByIdAsync(id);
         if (habit is null || habit.UserId != userId)
-            throw new NotFoundException("Ieradums netika atrasts.");
+            throw new NotFoundException("Habit not found.");
         return habit;
     }
 }

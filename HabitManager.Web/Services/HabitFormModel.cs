@@ -5,8 +5,8 @@ namespace HabitManager.Web.Services;
 
 public class HabitFormModel
 {
-    [Required(ErrorMessage = "Ievadi ieraduma nosaukumu.")]
-    [StringLength(100, ErrorMessage = "Nosaukums nedrīkst pārsniegt 100 simbolus.")]
+    [Required(ErrorMessage = "Enter a habit name.")]
+    [StringLength(100, ErrorMessage = "The name must not exceed 100 characters.")]
     public string Name { get; set; } = string.Empty;
 
     public string Note { get; set; } = string.Empty;

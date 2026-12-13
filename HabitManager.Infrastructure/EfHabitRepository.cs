@@ -37,7 +37,7 @@ public class EfHabitRepository(HabitDbContext db) : IHabitRepository
         var entity = await db.Habits
             .Include(h => h.Completions)
             .FirstOrDefaultAsync(h => h.Id == habit.Id)
-            ?? throw new NotFoundException("Ieradums netika atrasts.");
+            ?? throw new NotFoundException("Habit not found.");
 
         entity.Name = habit.Name;
         entity.Note = habit.Note;
@@ -68,8 +68,8 @@ public class EfHabitRepository(HabitDbContext db) : IHabitRepository
         }
         catch (DbUpdateException ex) when (IsUniqueViolation(ex))
         {
-            // DB līmeņa aizsardzība, ja domēna pārbaudei garām paslīd dublikāts
-            throw new InvalidOperationException("Šim ieradumam šajā datumā jau ir izpildes ieraksts.");
+            // DB-level safeguard in case a duplicate slips past the domain check
+            throw new InvalidOperationException("This habit already has a completion on this date.");
         }
     }
 

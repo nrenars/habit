@@ -23,7 +23,7 @@ public partial class CompletedHabitList : ContentPage
         }
         catch (ApiException ex)
         {
-            await DisplayAlertAsync("Kļūda", ex.Message, "OK");
+            await DisplayAlertAsync("Error", ex.Message, "OK");
         }
     }
 }

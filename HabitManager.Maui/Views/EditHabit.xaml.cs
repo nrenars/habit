@@ -32,7 +32,7 @@ public partial class EditHabit : ContentPage
     {
         if (FrequencyPicker.SelectedIndex < 0)
         {
-            await DisplayAlertAsync("Kļūda", "Izvēlies biežumu.", "OK");
+            await DisplayAlertAsync("Error", "Choose a frequency.", "OK");
             return;
         }
 
@@ -51,7 +51,7 @@ public partial class EditHabit : ContentPage
         }
         catch (ApiException ex)
         {
-            await DisplayAlertAsync("Kļūda", ex.Message, "OK");
+            await DisplayAlertAsync("Error", ex.Message, "OK");
         }
     }
 }

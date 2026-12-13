@@ -2,51 +2,51 @@
 @inject IHabitApiClient Api
 @inject NavigationManager Nav
 @inject NotificationService Notifications
-
-<PageTitle>Labot ieradumu</PageTitle>
-
-<h1>Labot ieradumu</h1>
-
+ 
+<PageTitle>Edit habit</PageTitle>
+ 
+<h1>Edit habit</h1>
+ 
 @if (loading)
 {
-    <p class="loading"><span class="spinner"></span> Ielādē ieradumu…</p>
+    <p class="loading"><span class="spinner"></span> Loading habit…</p>
 }
 else if (loadError is not null)
 {
     <div class="alert alert-error">
         <span>@loadError</span>
-        <button type="button" class="btn" @onclick="LoadAsync">Mēģināt vēlreiz</button>
+        <button type="button" class="btn" @onclick="LoadAsync">Try again</button>
     </div>
-    <a class="back" href="">← Atpakaļ uz sarakstu</a>
+    <a class="back" href="">← Back to list</a>
 }
 else if (habit is not null && !habit.CanEdit)
 {
-    <div class="alert alert-error"><span>Arhivētu ieradumu nevar labot.</span></div>
-    <a class="back" href="habits/@Id">← Atpakaļ uz ieradumu</a>
+    <div class="alert alert-error"><span>An archived habit cannot be edited.</span></div>
+    <a class="back" href="habits/@Id">← Back to habit</a>
 }
 else if (model is not null)
 {
-    <HabitEditor Model="model" Saving="saving" Error="@error" SaveText="Saglabāt izmaiņas"
+    <HabitEditor Model="model" Saving="saving" Error="@error" SaveText="Save changes"
                  CancelHref="@($"habits/{Id}")" OnSave="SaveAsync" />
 }
-
+ 
 @code {
     [Parameter] public Guid Id { get; set; }
-
+ 
     private HabitDto? habit;
     private HabitFormModel? model;
     private bool loading = true;
     private bool saving;
     private string? loadError;
     private string? error;
-
+ 
     protected override Task OnParametersSetAsync() => LoadAsync();
-
+ 
     private async Task LoadAsync()
     {
         loading = true;
         loadError = null;
-
+ 
         try
         {
             habit = await Api.GetHabitAsync(Id);
@@ -61,20 +61,20 @@ else if (model is not null)
             loading = false;
         }
     }
-
+ 
     private async Task SaveAsync()
     {
         if (model is null)
             return;
-
+ 
         saving = true;
         error = null;
-
+ 
         try
         {
             await Api.UpdateHabitAsync(Id, model.ToUpdateRequest());
             Nav.NavigateTo($"habits/{Id}");
-            Notifications.Success("Izmaiņas saglabātas.");
+            Notifications.Success("Changes saved.");
         }
         catch (ApiException ex)
         {
@@ -86,3 +86,4 @@ else if (model is not null)
         }
     }
 }
+ 

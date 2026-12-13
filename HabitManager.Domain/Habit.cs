@@ -28,7 +28,7 @@ namespace HabitManager{
 
         public Habit(string userId, string name, Frequency frequency, string note = "", WeekDays scheduledDays = WeekDays.All){
 
-            if (string.IsNullOrWhiteSpace(userId)) throw new ArgumentException("UserId nedrīkst būt tukšs.", nameof(userId));
+            if (string.IsNullOrWhiteSpace(userId)) throw new ArgumentException("UserId must not be empty.", nameof(userId));
 
             ValidateName(name);
             ValidateDays(scheduledDays);
@@ -62,13 +62,13 @@ namespace HabitManager{
         }
 
         private static void ValidateName(string name){
-            if (string.IsNullOrWhiteSpace(name)) throw new ArgumentException("Ieraduma nosaukums nedrīkst būt tukšs.");
-            if (name.Length > MaxNameLength) throw new ArgumentException($"Nosaukums nedrīkst pārsniegt {MaxNameLength} simbolus.");
+            if (string.IsNullOrWhiteSpace(name)) throw new ArgumentException("The habit name must not be empty.");
+            if (name.Length > MaxNameLength) throw new ArgumentException($"The name must not exceed {MaxNameLength} characters.");
         }
 
         private static void ValidateDays(WeekDays days){
-            if (days == WeekDays.None) throw new ArgumentException("Jāizvēlas vismaz viena nedēļas diena.");
-            if ((days & ~WeekDays.All) != 0) throw new ArgumentException("Nederīgas nedēļas dienas.");
+            if (days == WeekDays.None) throw new ArgumentException("Select at least one day of the week.");
+            if ((days & ~WeekDays.All) != 0) throw new ArgumentException("Invalid days of the week.");
         }
 
         public void SetName(string name){
@@ -96,7 +96,7 @@ namespace HabitManager{
         // Visu validē pirms mainīšanas, lai kļūdas gadījumā nepaliek daļēji izmainīts ieradums
         public void Update(string name, string note, Frequency frequency, WeekDays scheduledDays){
             if (IsArchived())
-                throw new InvalidOperationException("Arhivētu ieradumu nevar labot.");
+                throw new InvalidOperationException("An archived habit cannot be edited.");
 
             ValidateName(name);
             ValidateDays(scheduledDays);
@@ -119,12 +119,12 @@ namespace HabitManager{
         }
 
         public HabitCompletion MarkCompleted(DateTime date){
-            if (Status == HabitStatus.Archived) throw new InvalidOperationException("Arhivētu ieradumu nevar atzīmēt kā izpildītu.");
+            if (Status == HabitStatus.Archived) throw new InvalidOperationException("An archived habit cannot be marked as completed.");
 
             var day = date.Date;
 
-            if (!IsScheduledOn(day)) throw new InvalidOperationException("Šajā nedēļas dienā ieradums nav ieplānots.");
-            if (_completions.Any(c => c.Date == day)) throw new InvalidOperationException("Šim ieradumam šajā datumā jau ir izpildes ieraksts.");
+            if (!IsScheduledOn(day)) throw new InvalidOperationException("The habit is not scheduled on this day of the week.");
+            if (_completions.Any(c => c.Date == day)) throw new InvalidOperationException("This habit already has a completion on this date.");
 
             var completion = new HabitCompletion(Id, day);
             _completions.Add(completion);

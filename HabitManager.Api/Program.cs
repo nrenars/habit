@@ -11,6 +11,9 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
 var configuredConnectionString = builder.Configuration.GetConnectionString("Habits") ?? "Data Source=habits.db";
 var connectionString = ConnectionStringResolver.Resolve(configuredConnectionString, builder.Environment.ContentRootPath);
 
@@ -28,6 +31,13 @@ app.Use(async (context, next) =>
 });
 
 app.UseExceptionHandler();
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+
 app.MapHabitEndpoints();
 
 app.Run();

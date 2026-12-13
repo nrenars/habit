@@ -46,7 +46,6 @@ namespace TestData
             testData.AddRange(new[] { yoga, gym, studying, meditation, reading, earlyWakeUp, running, book });
         }
 
-        // atzīmē pēdējās N ieplānotās dienas kā izpildītas (neliek izpildi uz dienu, kas nav grafikā)
         private static void CompleteRecentScheduledDays(Habit habit, int count)
         {
             var done = 0;

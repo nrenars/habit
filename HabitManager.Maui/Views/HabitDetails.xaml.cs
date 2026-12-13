@@ -36,7 +36,7 @@ public partial class HabitDetails : ContentPage
         }
         catch (ApiException ex)
         {
-            await DisplayAlertAsync("Kļūda", ex.Message, "OK");
+            await DisplayAlertAsync("Error", ex.Message, "OK");
         }
     }
 
@@ -55,7 +55,7 @@ public partial class HabitDetails : ContentPage
         }
         catch (ApiException ex)
         {
-            await DisplayAlertAsync("Kļūda", ex.Message, "OK");
+            await DisplayAlertAsync("Error", ex.Message, "OK");
         }
     }
     
@@ -67,7 +67,7 @@ public partial class HabitDetails : ContentPage
         }
         catch (ApiException ex)
         {
-            await DisplayAlertAsync("Kļūda", ex.Message, "OK");
+            await DisplayAlertAsync("Error", ex.Message, "OK");
         }
     }
 }

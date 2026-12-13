@@ -13,12 +13,12 @@
 
             @if (Habit.IsArchived)
             {
-                <span class="badge badge-gray">Arhivēts</span>
+                <span class="badge badge-gray">Archived</span>
             }
 
             @if (Habit.IsCompletedToday)
             {
-                <span class="badge badge-green">✓ Izpildīts šodien</span>
+                <span class="badge badge-green">✓ Completed today</span>
             }
         </p>
     </div>
@@ -26,12 +26,12 @@
     @if (Habit.CanCompleteToday)
     {
         <button type="button" class="btn btn-primary" disabled="@Busy" @onclick="() => OnComplete.InvokeAsync(Habit)">
-            @(Busy ? "Saglabā…" : "Atzīmēt kā izpildītu")
+            @(Busy ? "Saving…" : "Mark as completed")
         </button>
     }
     else if (!Habit.IsArchived && !Habit.IsCompletedToday && !Habit.IsScheduledToday)
     {
-        <span class="muted">Šodien nav ieplānots</span>
+        <span class="muted">Not scheduled today</span>
     }
 </li>
 

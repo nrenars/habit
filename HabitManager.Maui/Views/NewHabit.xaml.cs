@@ -17,7 +17,7 @@ public partial class NewHabit : ContentPage
     {
         if (FrequencyPicker.SelectedIndex < 0)
         {
-            await DisplayAlertAsync("Kļūda", "Izvēlies biežumu.", "OK");
+            await DisplayAlertAsync("Error", "Choose a frequency.", "OK");
             return;
         }
 
@@ -37,7 +37,7 @@ public partial class NewHabit : ContentPage
         catch (ApiException ex)
         {
             // piem. tukšs nosaukums vai nav izvēlēta neviena diena (validē serveris)
-            await DisplayAlertAsync("Kļūda", ex.Message, "OK");
+            await DisplayAlertAsync("Error", ex.Message, "OK");
         }
     }
 }

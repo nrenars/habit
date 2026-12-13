@@ -2,28 +2,28 @@
 @inject IHabitApiClient Api
 @inject NavigationManager Nav
 @inject NotificationService Notifications
-
-<PageTitle>Jauns ieradums</PageTitle>
-
-<h1>Jauns ieradums</h1>
-
-<HabitEditor Model="model" Saving="saving" Error="@error" SaveText="Izveidot" OnSave="SaveAsync" />
-
+ 
+<PageTitle>New habit</PageTitle>
+ 
+<h1>New habit</h1>
+ 
+<HabitEditor Model="model" Saving="saving" Error="@error" SaveText="Create" OnSave="SaveAsync" />
+ 
 @code {
     private readonly HabitFormModel model = new();
     private bool saving;
     private string? error;
-
+ 
     private async Task SaveAsync()
     {
         saving = true;
         error = null;
-
+ 
         try
         {
             var created = await Api.CreateHabitAsync(model.ToCreateRequest());
             Nav.NavigateTo($"habits/{created.Id}");
-            Notifications.Success($"Ieradums \"{created.Name}\" izveidots.");
+            Notifications.Success($"Habit \"{created.Name}\" created.");
         }
         catch (ApiException ex)
         {
@@ -35,3 +35,4 @@
         }
     }
 }
+ 

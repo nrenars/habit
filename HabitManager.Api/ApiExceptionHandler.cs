@@ -10,10 +10,10 @@ public class ApiExceptionHandler(IProblemDetailsService problemDetails) : IExcep
     {
         var (status, title) = exception switch
         {
-            NotFoundException => (StatusCodes.Status404NotFound, "Nav atrasts"),
-            BadHttpRequestException e => (e.StatusCode, "Nederīgs pieprasījums"),
-            ArgumentException => (StatusCodes.Status400BadRequest, "Nederīgi dati"),
-            InvalidOperationException => (StatusCodes.Status409Conflict, "Darbība nav atļauta"),
+            NotFoundException => (StatusCodes.Status404NotFound, "Not found"),
+            BadHttpRequestException e => (e.StatusCode, "Invalid request"),
+            ArgumentException => (StatusCodes.Status400BadRequest, "Invalid data"),
+            InvalidOperationException => (StatusCodes.Status409Conflict, "Action not allowed"),
             _ => (0, "")
         };
 

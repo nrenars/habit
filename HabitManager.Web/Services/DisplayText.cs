@@ -6,35 +6,35 @@ public static class DisplayText
 {
     public static readonly IReadOnlyList<(WeekDays Day, string Short)> DayOptions =
     [
-        (WeekDays.Monday, "Pr"),
-        (WeekDays.Tuesday, "Ot"),
-        (WeekDays.Wednesday, "Tr"),
-        (WeekDays.Thursday, "Ce"),
-        (WeekDays.Friday, "Pk"),
-        (WeekDays.Saturday, "Se"),
-        (WeekDays.Sunday, "Sv")
+        (WeekDays.Monday, "Mon"),
+        (WeekDays.Tuesday, "Tue"),
+        (WeekDays.Wednesday, "Wed"),
+        (WeekDays.Thursday, "Thu"),
+        (WeekDays.Friday, "Fri"),
+        (WeekDays.Saturday, "Sat"),
+        (WeekDays.Sunday, "Sun")
     ];
 
     public static string DaysName(WeekDays days) => days switch
     {
-        WeekDays.All => "Katru dienu",
-        WeekDays.Workdays => "Darba dienas",
-        WeekDays.Weekend => "Nedēļas nogale",
+        WeekDays.All => "Every day",
+        WeekDays.Workdays => "Weekdays",
+        WeekDays.Weekend => "Weekend",
         _ => string.Join(", ", DayOptions.Where(o => days.HasFlag(o.Day)).Select(o => o.Short))
     };
 
     public static string FrequencyName(Frequency frequency) => frequency switch
     {
-        Frequency.Daily => "Ikdienas",
-        Frequency.Weekly => "Iknedēļas",
-        Frequency.Monthly => "Ikmēneša",
+        Frequency.Daily => "Daily",
+        Frequency.Weekly => "Weekly",
+        Frequency.Monthly => "Monthly",
         _ => frequency.ToString()
     };
 
     public static string StatusName(HabitStatus status) => status switch
     {
-        HabitStatus.Active => "Aktīvs",
-        HabitStatus.Archived => "Arhivēts",
+        HabitStatus.Active => "Active",
+        HabitStatus.Archived => "Archived",
         _ => status.ToString()
     };
 }

@@ -14,13 +14,8 @@ public class HabitMapperTests
     [Fact]
     public void ToDto_Habit_CopiesNameFrequencyAndSchedule()
     {
-        // Arrange
         var habit = new Habit(UserId, HabitName, Frequency.Weekly, string.Empty, WeekDays.Weekend);
-
-        // Act
         var dto = habit.ToDto();
-
-        // Assert
         Assert.Equal(HabitName, dto.Name);
         Assert.Equal(Frequency.Weekly, dto.Frequency);
         Assert.Equal(WeekDays.Weekend, dto.ScheduledDays);
@@ -29,43 +24,28 @@ public class HabitMapperTests
     [Fact]
     public void ToDto_HabitWithTwoCompletions_ReportsCompletionCount()
     {
-        // Arrange
         var habit = new Habit(UserId, HabitName, Frequency.Daily);
         habit.MarkCompleted(Monday);
         habit.MarkCompleted(Tuesday);
-
-        // Act
         var dto = habit.ToDto();
-
-        // Assert
         Assert.Equal(2, dto.CompletionCount);
     }
 
     [Fact]
     public void ToDto_ArchivedHabit_CannotBeCompletedToday()
     {
-        // Arrange
         var habit = new Habit(UserId, HabitName, Frequency.Daily);
         habit.Archive();
-
-        // Act
         var dto = habit.ToDto();
-
-        // Assert
         Assert.False(dto.CanCompleteToday);
     }
 
     [Fact]
     public void ToDto_Completion_CopiesHabitIdAndDate()
     {
-        // Arrange
         var habit = new Habit(UserId, HabitName, Frequency.Daily);
         var completion = habit.MarkCompleted(Monday);
-
-        // Act
         var dto = completion.ToDto();
-
-        // Assert
         Assert.Equal(habit.Id, dto.HabitId);
         Assert.Equal(Monday, dto.Date);
     }

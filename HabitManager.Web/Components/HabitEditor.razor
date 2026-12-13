@@ -7,13 +7,13 @@
         <div class="alert alert-error"><span>@(Error ?? localError)</span></div>
     }
 
-    <label for="name">Nosaukums</label>
+    <label for="name">Name</label>
     <InputText id="name" class="input" @bind-Value="Model.Name" />
 
-    <label for="note">Piezīme</label>
+    <label for="note">Note</label>
     <InputText id="note" class="input" @bind-Value="Model.Note" />
 
-    <label for="frequency">Biežums</label>
+    <label for="frequency">Frequency</label>
     <InputSelect id="frequency" class="input" @bind-Value="Model.Frequency">
         @foreach (var frequency in Enum.GetValues<Frequency>())
         {
@@ -22,7 +22,7 @@
     </InputSelect>
 
     <fieldset class="days">
-        <legend>Nedēļas dienas</legend>
+        <legend>Days of the week</legend>
         @foreach (var option in DisplayText.DayOptions)
         {
             <label class="day">
@@ -35,8 +35,8 @@
     </fieldset>
 
     <div class="actions">
-        <button type="submit" class="btn btn-primary" disabled="@Saving">@(Saving ? "Saglabā…" : SaveText)</button>
-        <a class="btn" href="@CancelHref">Atcelt</a>
+        <button type="submit" class="btn btn-primary" disabled="@Saving">@(Saving ? "Saving…" : SaveText)</button>
+        <a class="btn" href="@CancelHref">Cancel</a>
     </div>
 </EditForm>
 
@@ -45,7 +45,7 @@
     [Parameter] public EventCallback OnSave { get; set; }
     [Parameter] public bool Saving { get; set; }
     [Parameter] public string? Error { get; set; }
-    [Parameter] public string SaveText { get; set; } = "Saglabāt";
+    [Parameter] public string SaveText { get; set; } = "Save";
     [Parameter] public string CancelHref { get; set; } = "";
 
     private string? localError;
@@ -57,7 +57,7 @@
     {
         if (Model.ScheduledDays == WeekDays.None)
         {
-            localError = "Jāizvēlas vismaz viena nedēļas diena.";
+            localError = "Select at least one day of the week.";
             return;
         }
 

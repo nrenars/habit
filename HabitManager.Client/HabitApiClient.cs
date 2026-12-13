@@ -64,11 +64,11 @@ public class HabitApiClient(HttpClient http) : IHabitApiClient
         }
         catch (TaskCanceledException)
         {
-            throw new ApiException("Serveris neatbild. Mēģini vēlreiz.");
+            throw new ApiException("The server is not responding. Please try again.");
         }
         catch (Exception)
         {
-            throw new ApiException("Nevar sazināties ar serveri. Pārbaudi, vai API ir palaists.");
+            throw new ApiException("Cannot reach the server. Check that the API is running.");
         }
 
         using (response)
@@ -77,7 +77,7 @@ public class HabitApiClient(HttpClient http) : IHabitApiClient
                 throw new ApiException(await ReadErrorAsync(response));
 
             var result = await response.Content.ReadFromJsonAsync<T>(JsonOptions);
-            return result ?? throw new ApiException("Serveris atgrieza tukšu atbildi.");
+            return result ?? throw new ApiException("The server returned an empty response.");
         }
     }
 
@@ -93,7 +93,7 @@ public class HabitApiClient(HttpClient http) : IHabitApiClient
         {
         }
 
-        return $"Servera kļūda ({(int)response.StatusCode}).";
+        return $"Server error ({(int)response.StatusCode}).";
     }
 
     private record ProblemDto(string? Title, string? Detail);

@@ -27,7 +27,7 @@ public partial class HabitList : ContentPage
         }
         catch (ApiException ex)
         {
-            await DisplayAlertAsync("Kļūda", ex.Message, "OK");
+            await DisplayAlertAsync("Error", ex.Message, "OK");
         }
     }
 
@@ -64,7 +64,7 @@ public partial class HabitList : ContentPage
         }
         catch (ApiException ex)
         {
-            await DisplayAlertAsync("Nevar atzīmēt", ex.Message, "OK");
+            await DisplayAlertAsync("Cannot mark", ex.Message, "OK");
         }
     }
 }
