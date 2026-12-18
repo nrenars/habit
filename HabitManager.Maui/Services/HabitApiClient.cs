@@ -1,3 +1,4 @@
+using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -6,6 +7,8 @@ using HabitManager.Shared;
 namespace HabitManager.Maui.Services;
 
 public class ApiException(string message) : Exception(message);
+public class ApiUnavailableException(string message) : ApiException(message);
+public class ApiUnauthorizedException(string message) : ApiUnavailableException(message);
 
 public class HabitApiClient(HttpClient http) : IHabitApiClient
 {
@@ -52,15 +55,17 @@ public class HabitApiClient(HttpClient http) : IHabitApiClient
         }
         catch (TaskCanceledException)
         {
-            throw new ApiException("The server is not responding. Please try again.");
+            throw new ApiUnavailableException("The server is not responding. Please try again.");
         }
         catch (Exception)
         {
-            throw new ApiException("Cannot reach the server. Check that the API is running.");
+            throw new ApiUnavailableException("Cannot reach the server. Check that the API is running.");
         }
 
         using (response)
         {
+            if (response.StatusCode == HttpStatusCode.Unauthorized)
+                throw new ApiUnauthorizedException("Sesija beigusies. Piesakies vēlreiz.");
             if (!response.IsSuccessStatusCode)
                 throw new ApiException(await ReadErrorAsync(response));
 

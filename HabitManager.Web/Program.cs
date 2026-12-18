@@ -7,16 +7,21 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 builder.Services.AddScoped<NotificationService>();
 
+// pieteikušais lietotājs + tokens (viena instance katrai pārlūka cilnei)
+builder.Services.AddScoped<SessionState>();
+builder.Services.AddScoped<ITokenProvider>(sp => sp.GetRequiredService<SessionState>());
+
 var apiBaseUrl = builder.Configuration["Api:BaseUrl"]
     ?? throw new InvalidOperationException("Api:BaseUrl is missing from the configuration (see appsettings.json).");
-var userId = builder.Configuration["Api:UserId"] ?? "demo-user-1";
 
-builder.Services.AddHttpClient<IHabitApiClient, HabitApiClient>(client =>
+void ConfigureClient(HttpClient client)
 {
     client.BaseAddress = new Uri(apiBaseUrl);
     client.Timeout = TimeSpan.FromSeconds(5);
-    client.DefaultRequestHeaders.Add("X-User-Id", userId);
-});
+}
+
+builder.Services.AddHttpClient<IHabitApiClient, HabitApiClient>(ConfigureClient);
+builder.Services.AddHttpClient<AuthApiClient>(ConfigureClient);
 
 var app = builder.Build();
 

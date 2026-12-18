@@ -3,8 +3,8 @@ namespace HabitManager.Maui.Services;
 public static class ApiConfig
 {
     // true = īsts telefons (izmanto datora IP), false = emulators/simulators
-    private const bool UseRealPhone = false;
-    private const string ComputerIp = "192.168.1.115";  
+    private const bool UseRealPhone = true;
+    private const string ComputerIp = "192.168.1.123";  
 
     public static string BaseUrl =>
         UseRealPhone ? $"http://{ComputerIp}:5080/"

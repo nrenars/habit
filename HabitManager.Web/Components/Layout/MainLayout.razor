@@ -1,46 +1,94 @@
-    @inherits LayoutComponentBase
-    @implements IDisposable
-    @inject NotificationService Notifications
-    @inject NavigationManager Nav
-
-    <header class="topbar">
-        <div class="topbar-inner">
-            <span class="brand">Habit Manager</span>
+@inherits LayoutComponentBase
+@implements IDisposable
+@inject NotificationService Notifications
+@inject NavigationManager Nav
+@inject SessionState Session
+ 
+<header class="topbar">
+    <div class="topbar-inner">
+        <span class="brand">Habit Manager</span>
+        @if (Session.IsAuthenticated)
+        {
             <nav>
                 <NavLink href="" Match="NavLinkMatch.All">All habits</NavLink>
                 <NavLink href="today">Today</NavLink>
                 <NavLink href="habits/new">New habit</NavLink>
+                <span class="muted">@Session.UserId</span>
+                <button type="button" class="btn" @onclick="SignOutAsync">Sign out</button>
             </nav>
+        }
+    </div>
+</header>
+ 
+<main class="container">
+    @if (Notifications.Current is { } notification)
+    {
+        <div class="alert @notification.CssClass" role="status">
+            <span>@notification.Text</span>
+            <button type="button" class="close" aria-label="Close" @onclick="Notifications.Clear">×</button>
         </div>
-    </header>
-
-    <main class="container">
-        @if (Notifications.Current is { } notification)
-        {
-            <div class="alert @notification.CssClass" role="status">
-                <span>@notification.Text</span>
-                <button type="button" class="close" aria-label="Close" @onclick="Notifications.Clear">×</button>
-            </div>
-        }
-
-        @Body
-    </main>
-
-    @code {
-        protected override void OnInitialized()
-        {
-            Notifications.Changed += HandleChanged;
-            Nav.LocationChanged += HandleLocationChanged;
-        }
-
-        private void HandleChanged() => InvokeAsync(StateHasChanged);
-
-        // the notification disappears when the user navigates to another page
-        private void HandleLocationChanged(object? sender, LocationChangedEventArgs e) => Notifications.Clear();
-
-        public void Dispose()
-        {
-            Notifications.Changed -= HandleChanged;
-            Nav.LocationChanged -= HandleLocationChanged;
-        }
     }
+ 
+    @if (!Session.Initialized)
+    {
+        <p class="loading"><span class="spinner"></span> Loading…</p>
+    }
+    else if (Session.IsAuthenticated || IsLoginPage)
+    {
+        @Body
+    }
+</main>
+ 
+@code {
+    private bool IsLoginPage =>
+        Nav.ToBaseRelativePath(Nav.Uri).StartsWith("login", StringComparison.OrdinalIgnoreCase);
+ 
+    protected override void OnInitialized()
+    {
+        Notifications.Changed += HandleChanged;
+        Nav.LocationChanged += HandleLocationChanged;
+        Session.Changed += HandleSessionChanged;
+    }
+ 
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // pirmajā reizē nolasa saglabāto sesiju no pārlūka
+        if (firstRender)
+            await Session.InitializeAsync();
+    }
+ 
+    // katrā lapas maiņā: nepieteicies -> uz login; pieteicies un atvērts login -> uz sākumu
+    protected override void OnParametersSet() => EnsureRoute();
+ 
+    private void EnsureRoute()
+    {
+        if (!Session.Initialized)
+            return;
+ 
+        if (!Session.IsAuthenticated && !IsLoginPage)
+            Nav.NavigateTo("login");
+        else if (Session.IsAuthenticated && IsLoginPage)
+            Nav.NavigateTo("");
+    }
+ 
+    private async Task SignOutAsync() => await Session.LogoutAsync();
+ 
+    private void HandleChanged() => InvokeAsync(StateHasChanged);
+ 
+    private void HandleSessionChanged() => InvokeAsync(() =>
+    {
+        EnsureRoute();
+        StateHasChanged();
+    });
+ 
+    // the notification disappears when the user navigates to another page
+    private void HandleLocationChanged(object? sender, LocationChangedEventArgs e) => Notifications.Clear();
+ 
+    public void Dispose()
+    {
+        Notifications.Changed -= HandleChanged;
+        Nav.LocationChanged -= HandleLocationChanged;
+        Session.Changed -= HandleSessionChanged;
+    }
+}
+ 

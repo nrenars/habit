@@ -54,7 +54,6 @@ namespace HabitManager{
             Note = note ?? "";
             Status = status;
             HabitFrequency = habitFrequency;
-            // vecie JSON faili bez šī lauka -> visas dienas
             ScheduledDays = scheduledDays == WeekDays.None ? WeekDays.All : scheduledDays;
             CreatedAt = createdAt;
             EditedAt = editedAt;

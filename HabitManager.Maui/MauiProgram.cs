@@ -24,16 +24,19 @@ public static class MauiProgram
         builder.Logging.AddDebug();
 #endif
 
-        builder.Services.AddSingleton<IHabitApiClient>(_ =>
+        builder.Services.AddSingleton<AuthService>();
+        builder.Services.AddSingleton<IHabitApiClient>(sp =>
         {
-            var http = new HttpClient
+            var auth = sp.GetRequiredService<AuthService>();
+            var handler = new AuthHandler(auth) { InnerHandler = new HttpClientHandler() };
+            var http = new HttpClient(handler)
             {
                 BaseAddress = new Uri(ApiConfig.BaseUrl),
                 Timeout = TimeSpan.FromSeconds(5)
             };
-            http.DefaultRequestHeaders.Add("X-User-Id", ApiConfig.UserId);
-            return new HabitApiClient(http);
+            return new OfflineHabitApiClient(new HabitApiClient(http));
         });
+        builder.Services.AddTransient<Views.LoginPage>();
 
         builder.Services.AddTransient<Views.HabitList>();
         builder.Services.AddTransient<Views.NewHabit>();

@@ -7,6 +7,13 @@ namespace HabitManager.Client;
 
 public class ApiException(string message) : Exception(message);
 
+// Web saņem tokenu no šī interfeisa (to īsteno SessionState)
+public interface ITokenProvider
+{
+    string? Token { get; }
+    void HandleUnauthorized();   // serveris atbildēja 401: sesija beigusies
+}
+
 public interface IHabitApiClient
 {
     Task<List<HabitDto>> GetHabitsAsync(bool includeArchived = false);
@@ -19,7 +26,7 @@ public interface IHabitApiClient
     Task<List<HabitCompletionDto>> GetCompletionsAsync(Guid id);
 }
 
-public class HabitApiClient(HttpClient http) : IHabitApiClient
+public class HabitApiClient(HttpClient http, ITokenProvider? tokens = null) : IHabitApiClient
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
     {
@@ -58,6 +65,8 @@ public class HabitApiClient(HttpClient http) : IHabitApiClient
         try
         {
             using var request = new HttpRequestMessage(method, url);
+            if (!string.IsNullOrEmpty(tokens?.Token))
+                request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", tokens.Token);
             if (body is not null)
                 request.Content = JsonContent.Create(body, body.GetType(), options: JsonOptions);
             response = await http.SendAsync(request);
@@ -73,6 +82,12 @@ public class HabitApiClient(HttpClient http) : IHabitApiClient
 
         using (response)
         {
+            if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
+            {
+                tokens?.HandleUnauthorized();
+                throw new ApiException("Your session has expired. Please sign in again.");
+            }
+
             if (!response.IsSuccessStatusCode)
                 throw new ApiException(await ReadErrorAsync(response));
 
@@ -81,7 +96,7 @@ public class HabitApiClient(HttpClient http) : IHabitApiClient
         }
     }
 
-    private static async Task<string> ReadErrorAsync(HttpResponseMessage response)
+    internal static async Task<string> ReadErrorAsync(HttpResponseMessage response)
     {
         try
         {
@@ -96,5 +111,5 @@ public class HabitApiClient(HttpClient http) : IHabitApiClient
         return $"Server error ({(int)response.StatusCode}).";
     }
 
-    private record ProblemDto(string? Title, string? Detail);
+    internal record ProblemDto(string? Title, string? Detail);
 }

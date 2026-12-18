@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8" ?>
+
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="HabitManager.Maui.Views.LoginPage"
+             Title="Sign in">
+
+    <VerticalStackLayout Padding="24" Spacing="12" VerticalOptions="Center">
+
+        <Label Text="Habit Manager" Style="{StaticResource Title}" HorizontalOptions="Center" />
+        <Label Text="Sign in to continue" Style="{StaticResource Muted}" HorizontalOptions="Center" />
+
+        <Entry x:Name="UsernameEntry" Placeholder="Username" />
+        <Entry x:Name="PasswordEntry" Placeholder="Password" IsPassword="True" />
+
+        <Label x:Name="ErrorLabel" TextColor="Red" IsVisible="False" HorizontalOptions="Center" />
+
+        <Button x:Name="LoginButton" Text="Sign in"
+                Style="{StaticResource PrimaryButton}" Clicked="OnLoginClicked" />
+
+    </VerticalStackLayout>
+
+</ContentPage>

@@ -1,54 +1,53 @@
+using System.Security.Claims;
 using HabitManager.Application;
 using HabitManager.Shared;
-using Microsoft.AspNetCore.Mvc;
 
 namespace HabitManager.Api;
 
 public static class HabitEndpoints
 {
-    private const string UserHeader = "X-User-Id";
-
     public static void MapHabitEndpoints(this IEndpointRouteBuilder app)
     {
-        var habits = app.MapGroup("/api/habits");
+        // RequireAuthorization: visi šie endpointi prasa derīgu tokenu (citādi 401)
+        var habits = app.MapGroup("/api/habits").RequireAuthorization();
 
-        habits.MapGet("/", async ([FromHeader(Name = UserHeader)] string userId, 
-                                            HabitService service, bool includeArchived = false) =>
-            Results.Ok(await service.GetAllAsync(userId, includeArchived)));
+        // Lietotāja id vairs nenāk no X-User-Id galvenes, bet no tokena (ClaimsPrincipal user).
+        // Tāpēc lietotājs var saņemt tikai savus datus.
 
-        habits.MapGet("/{id:guid}", async ([FromHeader(Name = UserHeader)] string userId,
-                                           Guid id, HabitService service) =>
-            Results.Ok(await service.GetAsync(userId, id)));
+        habits.MapGet("/", async (ClaimsPrincipal user, HabitService service, bool includeArchived = false) =>
+            Results.Ok(await service.GetAllAsync(user.UserId(), includeArchived)));
 
-        habits.MapPost("/", async ([FromHeader(Name = UserHeader)] string userId,
-                                   CreateHabitRequest request, HabitService service) =>
+        habits.MapGet("/{id:guid}", async (ClaimsPrincipal user, Guid id, HabitService service) =>
+            Results.Ok(await service.GetAsync(user.UserId(), id)));
+
+        habits.MapPost("/", async (ClaimsPrincipal user, CreateHabitRequest request, HabitService service) =>
         {
-            var created = await service.CreateAsync(userId, request);
+            var created = await service.CreateAsync(user.UserId(), request);
             return Results.Created($"/api/habits/{created.Id}", created);
         });
 
-        habits.MapPut("/{id:guid}", async ([FromHeader(Name = UserHeader)] string userId,
-                                           Guid id, UpdateHabitRequest request, HabitService service) =>
-            Results.Ok(await service.UpdateAsync(userId, id, request)));
+        habits.MapPut("/{id:guid}", async (ClaimsPrincipal user, Guid id, UpdateHabitRequest request, HabitService service) =>
+            Results.Ok(await service.UpdateAsync(user.UserId(), id, request)));
 
-        habits.MapPost("/{id:guid}/archive", async ([FromHeader(Name = UserHeader)] string userId,
-                                                    Guid id, HabitService service) =>
-            Results.Ok(await service.ArchiveAsync(userId, id)));
+        habits.MapPost("/{id:guid}/archive", async (ClaimsPrincipal user, Guid id, HabitService service) =>
+            Results.Ok(await service.ArchiveAsync(user.UserId(), id)));
+            
+        habits.MapPost("/{id:guid}/restore", async (ClaimsPrincipal user, Guid id, HabitService service) =>
+            Results.Ok(await service.RestoreAsync(user.UserId(), id)));
 
-        habits.MapPost("/{id:guid}/restore", async ([FromHeader(Name = UserHeader)] string userId,
-                                            Guid id, HabitService service) =>
-             Results.Ok(await service.RestoreAsync(userId, id)));
+        habits.MapGet("/{id:guid}/completions", async (ClaimsPrincipal user, Guid id, HabitService service) =>
+            Results.Ok(await service.GetCompletionsAsync(user.UserId(), id)));
 
-        habits.MapGet("/{id:guid}/completions", async ([FromHeader(Name = UserHeader)] string userId,
-                                                       Guid id, HabitService service) =>
-            Results.Ok(await service.GetCompletionsAsync(userId, id)));
-
-        habits.MapPost("/{id:guid}/completions", async ([FromHeader(Name = UserHeader)] string userId,
-                                                        Guid id, MarkHabitCompletedRequest? request,
-                                                        HabitService service) =>
+        habits.MapPost("/{id:guid}/completions", async (ClaimsPrincipal user, Guid id,
+                                                        MarkHabitCompletedRequest? request, HabitService service) =>
         {
-            var completion = await service.CompleteAsync(userId, id, request?.Date);
+            var completion = await service.CompleteAsync(user.UserId(), id, request?.Date);
             return Results.Created($"/api/habits/{id}/completions", completion);
         });
     }
+
+    // Izņem lietotāja id no tokena ("uid" claim, ko ieliek TokenService)
+    private static string UserId(this ClaimsPrincipal user)
+        => user.FindFirst("uid")?.Value
+           ?? throw new UnauthorizedAccessException("Tokenā nav lietotāja id.");
 }

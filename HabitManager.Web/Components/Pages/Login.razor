@@ -1,0 +1,62 @@
+@page "/login"
+@using System.ComponentModel.DataAnnotations
+@inject SessionState Session
+
+<PageTitle>Sign in</PageTitle>
+
+<h1>Sign in</h1>
+
+<EditForm Model="form" OnValidSubmit="SignInAsync" class="form">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    @if (!string.IsNullOrEmpty(error))
+    {
+        <div class="alert alert-error"><span>@error</span></div>
+    }
+
+    <label for="username">Username</label>
+    <InputText id="username" class="input" @bind-Value="form.Username" />
+
+    <label for="password">Password</label>
+    <InputText id="password" type="password" class="input" @bind-Value="form.Password" />
+
+    <div class="actions">
+        <button type="submit" class="btn btn-primary" disabled="@busy">@(busy ? "Signing in…" : "Sign in")</button>
+    </div>
+</EditForm>
+
+@code {
+    private readonly LoginForm form = new();
+    private bool busy;
+    private string? error;
+
+    private async Task SignInAsync()
+    {
+        busy = true;
+        error = null;
+
+        try
+        {
+            // ja izdodas, SessionState paziņo, un MainLayout pārvieto uz sākumlapu
+            await Session.LoginAsync(form.Username, form.Password);
+        }
+        catch (ApiException ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private class LoginForm
+    {
+        [Required(ErrorMessage = "Enter your username.")]
+        public string Username { get; set; } = "";
+
+        [Required(ErrorMessage = "Enter your password.")]
+        public string Password { get; set; } = "";
+    }
+}

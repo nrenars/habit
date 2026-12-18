@@ -18,7 +18,7 @@
 		<ApplicationTitle>HabitManager.Maui</ApplicationTitle>
 
 		<!-- App Identifier -->
-		<ApplicationId>com.companyname.habitmanager.maui</ApplicationId>
+		<ApplicationId>com.renars.habitmanager</ApplicationId>
 
 		<!-- Versions -->
 		<ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
@@ -32,6 +32,11 @@
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">21.0</SupportedOSPlatformVersion>
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</SupportedOSPlatformVersion>
 		<TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</TargetPlatformMinVersion>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="$(TargetFramework.Contains('-ios')) and '$(Configuration)' == 'Debug'">
+		<CodesignKey>Apple Development: neimanis.renars@gmail.com (ZC5VY3L5ZW)</CodesignKey>
+		<CodesignProvision>iOS Team Provisioning Profile: com.renars.habitmanager</CodesignProvision>
 	</PropertyGroup>
 
 	<ItemGroup>
